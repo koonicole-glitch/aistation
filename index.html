@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 AI Prompt 智能寶庫 - 提示詞管理工具</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar for modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 transition-colors duration-300">
+
+    <!-- Navbar / Header -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-30 shadow-sm backdrop-blur-md bg-white/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Info -->
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">🚀</span>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+                            AI Prompt 智能寶庫
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
+                                v1.2
+                            </span>
+                        </h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">極速打造精準 AI 協同指令</p>
+                    </div>
+                </div>
+
+                <!-- Action Toolbar -->
+                <div class="flex items-center space-x-3">
+                    <a id="sheet-link" href="https://docs.google.com/spreadsheets/d/1YTv1ru1KdvVerGg3CpAnuOwepowCZKaRKlmHVD0w8MY/edit?usp=sharing" target="_blank" class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all">
+                        <i class="fa-solid fa-file-excel text-emerald-600 mr-2"></i>
+                        <span class="hidden md:inline">開啟原始資料</span> Google Sheet
+                    </a>
+                    
+                    <button onclick="toggleSettingsModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-all" title="整合與設定">
+                        <i class="fa-solid fa-gear text-lg"></i>
+                    </button>
+                    <button onclick="toggleAddModal()" class="inline-flex items-center px-3.5 py-1.5 bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm rounded-lg shadow-sm transition-all">
+                        <i class="fa-solid fa-plus mr-2"></i> 新增 Prompt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Top Alert Notification Bar -->
+    <div id="source-alert" class="bg-indigo-50 border-b border-indigo-100 py-2.5 px-4 text-center text-sm text-indigo-700 transition-all duration-500 hidden">
+        <span class="font-medium mr-1" id="alert-title">📢 資料連線狀態:</span> 
+        <span id="alert-text">正在載入試算表資料...</span>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Search, Statistics, & Quick Configuration -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden mb-8">
+                <!-- Background decor -->
+                <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-primary-600 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+                <div class="absolute -left-16 -top-16 w-64 h-64 bg-indigo-500 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+
+                <div class="max-w-2xl relative z-10">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">想用 AI 幫你直接生成類似的程式碼與畫面嗎？</h2>
+                    <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+                        一鍵複製、即時預覽、支援變數填寫！快來探索專屬的智能協思 Prompt，讓人工智慧真正為你釋放無限工作力。
+                    </p>
+                    
+                    <!-- Search Input Box -->
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                        </span>
+                        <input type="text" id="search-input" oninput="handleSearch()" class="block w-full pl-11 pr-12 py-3.5 bg-white/10 hover:bg-white/15 focus:bg-white text-slate-900 placeholder-slate-400 focus:placeholder-slate-400 focus:text-slate-900 rounded-xl border border-white/20 focus:border-white focus:ring-4 focus:ring-primary-500/20 transition-all outline-none" placeholder="搜尋提示詞名稱、內容或分類...">
+                        <button onclick="clearSearch()" id="clear-search-btn" class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-200 hidden">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-xs flex items-center space-x-3">
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">總提示詞數</p>
+                        <p class="text-xl font-bold text-slate-800" id="total-count">0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-xs flex items-center space-x-3">
+                    <div class="p-3 bg-purple-50 text-purple-600 rounded-lg">
+                        <i class="fa-solid fa-tags text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">現有分類數</p>
+                        <p class="text-xl font-bold text-slate-800" id="category-count">0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-xs flex items-center space-x-3">
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
+                        <i class="fa-solid fa-copy text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">累計複製</p>
+                        <p class="text-xl font-bold text-slate-800" id="copied-count">0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-xs flex items-center space-x-3">
+                    <div class="p-3 bg-rose-50 text-rose-600 rounded-lg">
+                        <i class="fa-solid fa-heart text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">我的收藏</p>
+                        <p class="text-xl font-bold text-slate-800" id="favorite-count">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Pill Navigation -->
+            <div class="relative">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider">快捷分類篩選</h3>
+                    <span class="text-xs text-slate-400 hidden sm:block">支援滑動查看更多</span>
+                </div>
+                <div class="flex overflow-x-auto gap-2 pb-3 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0" id="category-pills">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Grid Header -->
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🧠</span>
+                <h2 class="text-xl font-bold text-slate-800" id="section-title">AI 協思</h2>
+                <span class="text-sm bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-semibold" id="filter-badge">
+                    全部
+                </span>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <!-- Sorting select -->
+                <select id="sort-select" onchange="handleSort()" class="bg-white border border-slate-200 text-slate-600 text-sm rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-primary-500/20 transition-all">
+                    <option value="default">預設排序</option>
+                    <option value="title-asc">名稱：A ➔ Z</option>
+                    <option value="title-desc">名稱：Z ➔ A</option>
+                    <option value="length-desc">長度：長 ➔ 短</option>
+                    <option value="length-asc">長度：短 ➔ 長</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Cards Container Grid -->
+        <div id="prompts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Loading Indicator -->
+            <div class="col-span-full py-12 flex flex-col items-center justify-center space-y-4">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+                <p class="text-slate-500 font-medium">正在解析與加載數據，請稍候...</p>
+            </div>
+        </div>
+
+        <!-- Empty State Container -->
+        <div id="empty-state" class="hidden py-16 flex-col items-center justify-center text-center">
+            <div class="h-24 w-24 rounded-full bg-slate-100 flex items-center justify-center mb-4">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-3xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">找不到符合的提示詞</h3>
+            <p class="text-slate-500 max-w-sm mb-6">嘗試換個關鍵字搜尋，或是選擇不同的分類查看！</p>
+            <button onclick="resetFilters()" class="inline-flex items-center px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-lg transition-all">
+                重設所有篩選
+            </button>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm text-slate-500 mb-2">🚀 AI Prompt 智能寶庫 - 基於極簡智慧與協同創作工具打造</p>
+            <p class="text-xs text-slate-400">專為 AI 創作者、軟體開發者與知識管理工作者設計，加速釋放 AI 生成力。</p>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE VARIABLE CUSTOMIZER MODAL -->
+    <div id="customizer-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-all opacity-0 pointer-events-none duration-300">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl flex flex-col max-h-[90vh] overflow-hidden transform scale-95 transition-all duration-300">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <span class="p-1.5 bg-primary-100 text-primary-700 rounded-lg text-sm">
+                        <i class="fa-solid fa-sliders"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">微調提示詞變數</h3>
+                        <p class="text-xs text-slate-500">輸入下方變數內容，系統將會動態注入提示詞</p>
+                    </div>
+                </div>
+                <button onclick="closeCustomizerModal()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content & Forms -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <div>
+                    <h4 id="modal-prompt-title" class="text-xl font-extrabold text-slate-900 mb-1">提示詞名稱</h4>
+                    <span id="modal-prompt-category" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">
+                        分類名稱
+                    </span>
+                </div>
+
+                <!-- Generated Input Fields -->
+                <div id="variables-form-container" class="space-y-4">
+                    <!-- Inserted Dynamically -->
+                </div>
+
+                <!-- Preview Output -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye text-primary-500"></i> 動態預覽 (紅色字塊為更動內容)
+                        </span>
+                        <span class="text-xs text-slate-400">即時演算中</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 font-normal leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto" id="modal-prompt-preview">
+                        <!-- Live prompt preview -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Actions -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                <button onclick="closeCustomizerModal()" class="px-4 py-2 text-slate-600 hover:text-slate-800 font-medium text-sm transition-all">
+                    取消
+                </button>
+                <div class="flex items-center space-x-2">
+                    <button onclick="copyAndCloseCustomizer()" class="inline-flex items-center px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition-all">
+                        <i class="fa-solid fa-copy mr-2"></i> 複製微調後的 Prompt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-all opacity-0 pointer-events-none duration-300">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl flex flex-col max-h-[90vh] overflow-hidden transform scale-95 transition-all duration-300">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">⚙️ 資料串接與設定</h3>
+                <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Google Sheet 網址連結 (唯讀)</label>
+                    <input type="text" id="setting-sheet-url" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg focus:outline-none" readonly value="https://docs.google.com/spreadsheets/d/1YTv1ru1KdvVerGg3CpAnuOwepowCZKaRKlmHVD0w8MY/edit?usp=sharing">
+                    <p class="text-xs text-slate-400 mt-1.5">
+                        <i class="fa-solid fa-info-circle mr-1"></i> 您可以自由開啟此連結檢視與編輯儲存的原始提示詞清單。
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">切換自定義試算表 ID</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="setting-custom-sheet-id" placeholder="貼上您的 Google Sheet ID..." class="flex-1 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all">
+                        <button onclick="applyCustomSheetId()" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-medium text-sm rounded-lg shadow-xs transition-all">套用</button>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1.5">
+                        若您有自己的 Prompt 格式，請在共享設定開啟「知道連結的任何人都可以檢視」，並在此貼上其 ID。
+                    </p>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <button onclick="resetToDefaultSheet()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-lg transition-all text-center">
+                        還原預設 Google Sheet 庫
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD PROMPT MODAL -->
+    <div id="add-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-all opacity-0 pointer-events-none duration-300">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl flex flex-col max-h-[90vh] overflow-hidden transform scale-95 transition-all duration-300">
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">✨ 新增自訂提示詞</h3>
+                <button onclick="toggleAddModal()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="add-prompt-form" onsubmit="saveCustomPrompt(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">分類名稱</label>
+                    <select id="new-prompt-category" required class="w-full px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all">
+                        <option value="內容創作">內容創作</option>
+                        <option value="筆記精煉">筆記精煉</option>
+                        <option value="程式應用">程式應用</option>
+                        <option value="簡報表達">簡報表達</option>
+                        <option value="程式生成">程式生成</option>
+                        <option value="文本優化">文本優化</option>
+                        <option value="生文校正">生文校正</option>
+                        <option value="專案企劃">專案企劃</option>
+                        <option value="圖片生成">圖片生成</option>
+                        <option value="筆記整理">筆記整理</option>
+                        <option value="資訊整理">資訊整理</option>
+                        <option value="心智圖法">心智圖法</option>
+                        <option value="自訂">其他 / 自訂</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">提示詞名稱 / 標題</label>
+                    <input type="text" id="new-prompt-title" required placeholder="如：精準文字濃縮專家" class="w-full px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">
+                        提示詞內容
+                    </label>
+                    <textarea id="new-prompt-content" required rows="6" placeholder="請填寫提示詞指令。您可以使用中括號建立變數，例如 [檔名]、[數量]，之後點擊卡片將會自動呈現變數微調欄位！" class="w-full px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all resize-none"></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-4">
+                    <button type="button" onclick="toggleAddModal()" class="px-4 py-2 text-slate-600 hover:text-slate-800 font-medium text-sm transition-all">取消</button>
+                    <button type="submit" class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm rounded-xl shadow-md transition-all">儲存並加入庫</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST MESSAGE NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center space-x-3 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <span class="p-1.5 bg-emerald-500 text-white rounded-lg text-xs" id="toast-icon">
+            <i class="fa-solid fa-check"></i>
+        </span>
+        <span id="toast-text" class="text-sm font-medium">複製成功！已存至您的剪貼簿</span>
+    </div>
+
+    <!-- CORE LOGIC AND FUNCTIONALITY -->
+    <script>
+        // High quality fallback dataset that resembles the screen mock and expands the user experience
+        const fallbackData = [
+            {
+                category: "內容創作",
+                title: "意義單詞",
+                prompt: "將文章的重點部分，尋找一個代表性英文字母，並使這些字母的首字組合成一個具有意義的單詞（如「[單詞範例，例如: VISION]」）。"
+            },
+            {
+                category: "內容創作",
+                title: "品牌名稱發想",
+                prompt: "完成 ChatGPT 角色定義後，依據「品牌定義」與「產品介紹」發想 [幾] 個產品名稱與標題（口號）。\n- 提示詞指令：描述品牌與產品，請列出 [數量] 個產品名稱與行銷標題建議。(*品牌定義*描述、*產品介紹*描述)\n- Prompt - 我推出一個運動鞋品牌，今年會銷售一款新型跑步鞋，主打避震、透氣且非常環保。"
+            },
+            {
+                category: "筆記精煉",
+                title: "長篇文章四步精煉",
+                prompt: "為這一篇長篇文章，進行以下四個步驟，每一個步驟都要提供給文章與標示出來：\n\n第1、請為這篇長文生成一份 [摘要長度] 摘要。\n第2、請基於上一個摘要，不要遺漏任何 [關注類別，如: 專有名詞、數字或關鍵人物]，重新生成一份摘要。\n第3、現在，請將摘要中每一句話都濃縮成更簡潔的表達，同時保留核心精髓。\n第4、最後，導出 3 項最具有行動啟發性的關鍵結論。"
+            },
+            {
+                category: "筆記精煉",
+                title: "書籍精煉【終極煉金】",
+                prompt: "請對 @[檔名]\n啟動【終極煉金管線】，一次執行四步驟整合：\n\n第一步：全域架構導航 (Stage 01) 執行 stage-1-navigator，對精煉稿進行深度掃描，產出知識地圖與反直覺預警。\n存檔：01_Map_[主題簡稱].md。\n\n第二步：價值 DNA 診斷 (Stage 02)，尋找書中的不言自明假設並提出相應挑戰。"
+            },
+            {
+                category: "筆記精煉",
+                title: "提取練習與底層拷問",
+                prompt: "我剛讀完了關於 [填入具體段落標題或核心概念] 的內容。現在請幫我進行深度研磨：\n\n1- 底層邏輯拷問：針對這段內容的「運作原理」向我提問，測試我是否理解了「為什麼有效」，而非只是記住步驟。\n2- 環繞驗證：如果這個觀點在 [特定極端情境] 下實施，會產生甚麼副作用？"
+            },
+            {
+                category: "內容創作",
+                title: "影片逐字稿整理與清理",
+                prompt: "你的角色是一位「逐字稿校對員」，不是編輯。\n任務：\n1- 僅剔除口語填充詞、重複說法、明顯贅詞（如: [範例口頭禪，如: 然後、那個、就是]）\n2- 不得改寫句型、不得改變原意、不得加入新解釋\n規則：\n1- 原句順序必須完全一致\n2- 若刪除任何詞彙，需確保前後銜接自然流暢。"
+            },
+            {
+                category: "內容創作",
+                title: "影片精意結構化整理",
+                prompt: "你的角色是一位「內容結構化整理員」，不是編輯、不是評論者。\n\n我會提供一段約 [原始字數] 字的影片文字內容，請你在完全保留原作者語意與立場的前提下，進行「保留精意的濃縮」，將內容壓縮至約 [目標字數] 字。全文用繁體中文呈現。"
+            },
+            {
+                category: "程式生成",
+                title: "畫面重構與程式碼直接生成",
+                prompt: "你是一個資深前端工程師與 UI/UX 設計師。請幫我分析附圖中 [截圖名稱或網址] 的介面設計特點，並將其重構，使用 [前端框架/語言，例如: HTML與Tailwind CSS] 撰寫出一個功能完整、互動優良、且具有 RWD 自適應排版與現代感質感的單一程式碼檔案。\n包含功能：\n1. [核心功能一]\n2. [核心功能二]"
+            },
+            {
+                category: "程式應用",
+                title: "資料架構設計輔助",
+                prompt: "請基於我的實體關係模型(ERD)需求描述：\n[在這裡簡短描述您的資料庫需求與應用場景]\n\n為我設計合適的 SQL 資料庫結構，並且輸出對應的 PostgreSQL 語法。請務必優化索引、主鍵外鍵關聯，並加入一組 mock data 測試。"
+            },
+            {
+                category: "簡報表達",
+                title: "電梯簡報 (Elevator Pitch)",
+                prompt: "我正在向投資人介紹我的新專案「[專案/產品名稱]」。核心價值在於解決了 [痛點描述]。請幫我寫出三種不同秒數長度的電梯簡報（15秒、30秒、60秒），格式須極具張力且吸引目光！"
+            },
+            {
+                category: "專案企劃",
+                title: "產品啟動工作坊規劃",
+                prompt: "我們即將啟動一個新專案 [專案名稱]。請為我規劃一份為期 [天數] 天的 Kick-off 工作坊議程，參與者包括 [參與角色，如：工程師、PM、設計師、行銷人員]。請詳列每日主題、使用的敏捷工具或探討框架（例如：Impact Mapping 或 User Story Mapping）。"
+            },
+            {
+                category: "圖片生成",
+                title: "Midjourney 寫實風格 Prompters",
+                prompt: "Create a photorealistic Midjourney prompt depicting [場景或主體] in high detail. Set the mood as [氛圍風格]，using [相機型號/鏡頭，例如: 85mm f/1.4 lens] with professional studio lighting. Add parameters `--ar [比例，如: 16:9] --v 6.0 --style raw`."
+            }
+        ];
+
+        // App state
+        let allPrompts = [];
+        let currentFilter = '全部';
+        let searchQuery = '';
+        let currentSort = 'default';
+        let customSheetId = localStorage.getItem('custom_sheet_id') || '1YTv1ru1KdvVerGg3CpAnuOwepowCZKaRKlmHVD0w8MY';
+        let favorites = JSON.parse(localStorage.getItem('favorite_prompt_ids') || '[]');
+        let copiedCount = parseInt(localStorage.getItem('copied_count') || '0');
+
+        // Modal customization active item
+        let activePrompt = null;
+
+        // Init on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+        async function initApp() {
+            showLoading(true);
+            const sourceAlert = document.getElementById('source-alert');
+            sourceAlert.classList.remove('hidden');
+            
+            // Build initial fetch URL
+            const fetchUrl = `https://docs.google.com/spreadsheets/d/${customSheetId}/gviz/tq?tqx=out:json`;
+            
+            try {
+                const res = await fetch(fetchUrl);
+                if (!res.ok) throw new Error("聯絡網路失敗");
+                const text = await res.text();
+                const fetched = parseGoogleSheetResponse(text);
+                
+                if (fetched && fetched.length > 0) {
+                    allPrompts = fetched;
+                    setAlertState('success', '✅ 成功連接 Google Sheet 雲端資料庫！已即時同步最新 Prompt 指令。');
+                } else {
+                    throw new Error("無可用資料");
+                }
+            } catch (err) {
+                console.warn("無法取得 Google Sheet，切換至本機備用數據:", err);
+                allPrompts = [...fallbackData];
+                setAlertState('warning', '💡 雲端連線受限 (CORS或權限問題)。已啟用高解析備份資料，您依然可以使用完整微調與搜尋功能！');
+            }
+
+            // Append local custom prompts
+            const savedCustoms = JSON.parse(localStorage.getItem('local_custom_prompts') || '[]');
+            allPrompts = [...savedCustoms, ...allPrompts];
+
+            // Render components
+            renderCategories();
+            renderPrompts();
+            updateStats();
+        }
+
+        // Parse visual query response from sheet
+        function parseGoogleSheetResponse(text) {
+            try {
+                const startIdx = text.indexOf('{');
+                const endIdx = text.lastIndexOf('}');
+                if (startIdx === -1 || endIdx === -1) return null;
+                
+                const jsonStr = text.substring(startIdx, endIdx + 1);
+                const jsonObj = JSON.parse(jsonStr);
+                const table = jsonObj.table;
+                
+                if (!table || !table.rows) return null;
+                
+                // Identify columns
+                const cols = table.cols || [];
+                let categoryIdx = 0;
+                let titleIdx = 1;
+                let promptIdx = 2;
+                
+                cols.forEach((col, idx) => {
+                    const label = (col.label || '').trim().toLowerCase();
+                    if (label.includes('分類') || label.includes('category') || label.includes('tag')) {
+                        categoryIdx = idx;
+                    } else if (label.includes('標題') || label.includes('名稱') || label.includes('title') || label.includes('name')) {
+                        titleIdx = idx;
+                    } else if (label.includes('內容') || label.includes('提示詞') || label.includes('prompt') || label.includes('content')) {
+                        promptIdx = idx;
+                    }
+                });
+                
+                return table.rows.map((row, rIdx) => {
+                    const cells = row.c || [];
+                    const getVal = (idx) => {
+                        if (!cells[idx]) return '';
+                        return cells[idx].v !== null && cells[idx].v !== undefined ? String(cells[idx].v) : '';
+                    };
+                    
+                    return {
+                        id: `sheet-${rIdx}`,
+                        category: getVal(categoryIdx).trim() || '其他',
+                        title: getVal(titleIdx).trim() || '未命名提示詞',
+                        prompt: getVal(promptIdx).trim() || ''
+                    };
+                }).filter(item => item.prompt !== '' && item.category !== '分類'); // Exclude headers and empty prompts
+            } catch (e) {
+                console.error("解析 Google Sheet JSON 錯誤:", e);
+                return null;
+            }
+        }
+
+        function setAlertState(type, text) {
+            const bar = document.getElementById('source-alert');
+            const alertText = document.getElementById('alert-text');
+            const alertTitle = document.getElementById('alert-title');
+            
+            bar.className = "border-b py-2.5 px-4 text-center text-sm transition-all duration-500 block ";
+            
+            if (type === 'success') {
+                bar.classList.add('bg-emerald-50', 'border-emerald-100', 'text-emerald-700');
+                alertTitle.textContent = "✅ 連線成功:";
+            } else if (type === 'warning') {
+                bar.classList.add('bg-amber-50', 'border-amber-100', 'text-amber-700');
+                alertTitle.textContent = "💡 離線模式:";
+            } else {
+                bar.classList.add('bg-indigo-50', 'border-indigo-100', 'text-indigo-700');
+                alertTitle.textContent = "📢 狀態通知:";
+            }
+            alertText.textContent = text;
+        }
+
+        function showLoading(isLoading) {
+            const grid = document.getElementById('prompts-grid');
+            if (isLoading) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 flex flex-col items-center justify-center space-y-4">
+                        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+                        <p class="text-slate-500 font-medium">正在載入智能寶庫，即將呈現...</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Render category filters
+        function renderCategories() {
+            const container = document.getElementById('category-pills');
+            
+            // Collect unique categories
+            const categoriesSet = new Set();
+            allPrompts.forEach(p => {
+                if (p.category) categoriesSet.add(p.category);
+            });
+            const categories = Array.from(categoriesSet);
+            
+            // Build elements
+            let html = `
+                <button onclick="setFilter('全部')" class="px-4 py-2.5 rounded-full text-sm font-semibold tracking-wide whitespace-nowrap transition-all border ${
+                    currentFilter === '全部' 
+                        ? 'bg-primary-600 text-white border-primary-600 shadow-md shadow-primary-500/20' 
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }">
+                    全部 <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full ${currentFilter === '全部' ? 'bg-primary-700 text-primary-100' : 'bg-slate-100 text-slate-500'}">${allPrompts.length}</span>
+                </button>
+            `;
+
+            // Favorite filter
+            const favCount = favorites.length;
+            html += `
+                <button onclick="setFilter('我的收藏')" class="px-4 py-2.5 rounded-full text-sm font-semibold tracking-wide whitespace-nowrap transition-all border ${
+                    currentFilter === '我的收藏' 
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-md shadow-rose-500/10' 
+                        : 'bg-white text-rose-600 border-rose-200 hover:bg-rose-50'
+                }">
+                    <i class="fa-solid fa-star mr-1"></i> 我的收藏 <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full ${currentFilter === '我的收藏' ? 'bg-rose-700 text-rose-100' : 'bg-rose-50 text-rose-600'}">${favCount}</span>
+                </button>
+            `;
+
+            categories.forEach(cat => {
+                const count = allPrompts.filter(p => p.category === cat).length;
+                const isSelected = currentFilter === cat;
+                html += `
+                    <button onclick="setFilter('${cat}')" class="px-4 py-2.5 rounded-full text-sm font-semibold tracking-wide whitespace-nowrap transition-all border ${
+                        isSelected 
+                            ? 'bg-primary-600 text-white border-primary-600 shadow-md shadow-primary-500/20' 
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }">
+                        ${cat} <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-primary-700 text-primary-100' : 'bg-slate-100 text-slate-500'}">${count}</span>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Render Cards Grid
+        function renderPrompts() {
+            const grid = document.getElementById('prompts-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            // Filter
+            let filtered = allPrompts;
+            if (currentFilter === '我的收藏') {
+                filtered = allPrompts.filter(p => favorites.includes(p.id) || favorites.includes(p.title));
+            } else if (currentFilter !== '全部') {
+                filtered = allPrompts.filter(p => p.category === currentFilter);
+            }
+
+            // Search Filter
+            if (searchQuery.trim() !== '') {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(p => 
+                    p.title.toLowerCase().includes(q) || 
+                    p.prompt.toLowerCase().includes(q) || 
+                    p.category.toLowerCase().includes(q)
+                );
+            }
+
+            // Sorting
+            if (currentSort === 'title-asc') {
+                filtered.sort((a, b) => a.title.localeCompare(b.title, 'zh-Hant'));
+            } else if (currentSort === 'title-desc') {
+                filtered.sort((a, b) => b.title.localeCompare(a.title, 'zh-Hant'));
+            } else if (currentSort === 'length-desc') {
+                filtered.sort((a, b) => b.prompt.length - a.prompt.length);
+            } else if (currentSort === 'length-asc') {
+                filtered.sort((a, b) => a.prompt.length - b.prompt.length);
+            }
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            } else {
+                grid.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+            }
+
+            // Color-mapping helper for categories matching user layout styling
+            const getCategoryStyle = (cat) => {
+                switch(cat) {
+                    case '內容創作':
+                        return { bg: 'bg-rose-50 text-rose-700 border-rose-200', accent: 'bg-rose-500' };
+                    case '筆記精煉':
+                    case '筆記整理':
+                        return { bg: 'bg-purple-50 text-purple-700 border-purple-200', accent: 'bg-purple-500' };
+                    case '程式生成':
+                    case '程式應用':
+                        return { bg: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'bg-blue-500' };
+                    case '簡報表達':
+                        return { bg: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'bg-amber-500' };
+                    case '專案企劃':
+                        return { bg: 'bg-indigo-50 text-indigo-700 border-indigo-200', accent: 'bg-indigo-500' };
+                    default:
+                        return { bg: 'bg-slate-100 text-slate-700 border-slate-200', accent: 'bg-slate-400' };
+                }
+            };
+
+            grid.innerHTML = filtered.map(p => {
+                const isFav = favorites.includes(p.id) || favorites.includes(p.title);
+                const hasVariables = /\[([^\]]+)\]/.test(p.prompt);
+                const style = getCategoryStyle(p.category);
+                
+                return `
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden relative group">
+                        <!-- Color Accent Bar -->
+                        <div class="h-1.5 ${style.accent} w-full"></div>
+                        
+                        <!-- Card Body -->
+                        <div class="p-5 flex-1 flex flex-col">
+                            <div class="flex items-center justify-between mb-3.5">
+                                <span class="px-2.5 py-1 rounded-md text-xs font-bold tracking-wide border ${style.bg}">
+                                    ${p.category}
+                                </span>
+                                <div class="flex items-center space-x-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                                    <button onclick="toggleFavorite('${p.id || p.title}')" class="p-1 rounded text-slate-400 hover:text-rose-500 transition-all" title="收藏提示詞">
+                                        <i class="${isFav ? 'fa-solid text-rose-500' : 'fa-regular'} fa-star text-base"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <h3 class="text-base font-bold text-slate-900 group-hover:text-primary-600 transition-colors mb-3 line-clamp-1">
+                                ${p.title}
+                            </h3>
+
+                            <!-- Prompt Box -->
+                            <div class="bg-slate-50/70 border border-slate-100 rounded-lg p-3.5 text-xs text-slate-600 leading-relaxed font-normal overflow-y-auto max-h-36 min-h-[9rem] whitespace-pre-wrap flex-1 scrollbar-thin">
+                                ${highlightPromptVariables(p.prompt)}
+                            </div>
+
+                            ${hasVariables ? `
+                                <div class="mt-2.5 py-1 px-2.5 bg-primary-50 rounded-lg flex items-center space-x-1.5 text-[10px] text-primary-700 font-semibold uppercase tracking-wider">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>支援動態變數填寫功能</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Card Actions -->
+                        <div class="px-5 py-4 bg-slate-50 border-t border-slate-100 flex items-center space-x-2">
+                            ${hasVariables ? `
+                                <button onclick="openCustomizer('${p.id || p.title}')" class="flex-1 py-2 bg-white hover:bg-primary-50 border border-slate-200 text-slate-700 hover:text-primary-700 font-bold text-xs rounded-lg shadow-xs transition-all flex items-center justify-center space-x-1">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>填入變數</span>
+                                </button>
+                            ` : ''}
+                            <button onclick="copyPromptText('${p.id || p.title}')" class="${hasVariables ? 'w-12 bg-primary-600 hover:bg-primary-700 text-white' : 'w-full bg-primary-600 hover:bg-primary-700 text-white'} py-2 font-bold text-xs rounded-lg shadow-xs transition-all flex items-center justify-center space-x-1 text-center" title="直接複製 Prompt">
+                                <i class="fa-solid fa-copy"></i>
+                                ${!hasVariables ? '<span class="ml-1">複製 Prompt</span>' : ''}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Highlight brackets inside the card body view
+        function highlightPromptVariables(text) {
+            // Escape html tags to prevent code execution
+            let escaped = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+                
+            // Replace [Variable] with highlighters
+            return escaped.replace(/\[([^\]]+)\]/g, '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded font-bold border border-amber-200 mx-0.5">$1</span>');
+        }
+
+        // Handle search typing
+        function handleSearch() {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            searchQuery = input.value;
+            
+            if (searchQuery.trim() !== '') {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderPrompts();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            searchQuery = '';
+            document.getElementById('clear-search-btn').add('hidden');
+            renderPrompts();
+        }
+
+        // Filter Pills Trigger
+        function setFilter(catName) {
+            currentFilter = catName;
+            document.getElementById('filter-badge').textContent = catName;
+            renderCategories();
+            renderPrompts();
+        }
+
+        function resetFilters() {
+            clearSearch();
+            setFilter('全部');
+        }
+
+        // Sort Control Trigger
+        function handleSort() {
+            const select = document.getElementById('sort-select');
+            currentSort = select.value;
+            renderPrompts();
+        }
+
+        // Update counts in dashboard cards
+        function updateStats() {
+            document.getElementById('total-count').textContent = allPrompts.length;
+            
+            const categoriesSet = new Set(allPrompts.map(p => p.category));
+            document.getElementById('category-count').textContent = categoriesSet.size;
+            
+            document.getElementById('copied-count').textContent = copiedCount;
+            document.getElementById('favorite-count').textContent = favorites.length;
+        }
+
+        // Star / Favorite Toggle
+        function toggleFavorite(idOrTitle) {
+            const index = favorites.indexOf(idOrTitle);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast("已移除收藏 ⭐");
+            } else {
+                favorites.push(idOrTitle);
+                showToast("已加入收藏 ⭐");
+            }
+            localStorage.setItem('favorite_prompt_ids', JSON.stringify(favorites));
+            renderCategories();
+            renderPrompts();
+            updateStats();
+        }
+
+        // Native legacy copy utility complying with iframe constraints
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed'; // Avoid scrolling to bottom
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Directly copy raw prompt
+        function copyPromptText(idOrTitle) {
+            const promptObj = allPrompts.find(p => p.id === idOrTitle || p.title === idOrTitle);
+            if (promptObj) {
+                copyToClipboard(promptObj.prompt);
+                copiedCount++;
+                localStorage.setItem('copied_count', copiedCount);
+                updateStats();
+                showToast("複製成功！已存至您的剪貼簿 📋");
+            }
+        }
+
+        // Toast Alert Dispatcher
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastText.textContent = message;
+            if (isSuccess) {
+                toastIcon.className = "p-1.5 bg-emerald-500 text-white rounded-lg text-xs";
+                toastIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+            } else {
+                toastIcon.className = "p-1.5 bg-rose-500 text-white rounded-lg text-xs";
+                toastIcon.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+            }
+
+            toast.className = "fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center space-x-3 transform translate-y-0 opacity-100 transition-all duration-300 z-50";
+            
+            setTimeout(() => {
+                toast.className = "fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center space-x-3 transform translate-y-24 opacity-0 transition-all duration-300 z-50";
+            }, 3000);
+        }
+
+        /* ========================================================
+           VARIABLE CUSTOMIZER MODULE
+           ========================================================
+        */
+        function openCustomizer(idOrTitle) {
+            activePrompt = allPrompts.find(p => p.id === idOrTitle || p.title === idOrTitle);
+            if (!activePrompt) return;
+
+            document.getElementById('modal-prompt-title').textContent = activePrompt.title;
+            document.getElementById('modal-prompt-category').textContent = activePrompt.category;
+
+            // Find all unique brackets content [Variable]
+            const regex = /\[([^\]]+)\]/g;
+            const variables = [];
+            let match;
+            
+            while ((match = regex.exec(activePrompt.prompt)) !== null) {
+                if (!variables.includes(match[1])) {
+                    variables.push(match[1]);
+                }
+            }
+
+            const container = document.getElementById('variables-form-container');
+            if (variables.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400">此提示詞無可變動變數。</p>`;
+            } else {
+                container.innerHTML = variables.map((variable, idx) => `
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">${variable}</label>
+                        <input type="text" data-var="${variable}" oninput="updateCustomizerPreview()" placeholder="請輸入 ${variable}..." class="w-full px-4 py-2.5 bg-white border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all">
+                    </div>
+                `).join('');
+            }
+
+            updateCustomizerPreview();
+
+            // Open Modal Transitions
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.firstElementChild.classList.remove('scale-95');
+            modal.firstElementChild.classList.add('scale-100');
+        }
+
+        function closeCustomizerModal() {
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.firstElementChild.classList.add('scale-95');
+            modal.firstElementChild.classList.remove('scale-100');
+            activePrompt = null;
+        }
+
+        // Live preview generation and formatting of customized output
+        function updateCustomizerPreview() {
+            if (!activePrompt) return;
+
+            let currentText = activePrompt.prompt;
+            const inputs = document.querySelectorAll('#variables-form-container input');
+            
+            // Highlight live modifications
+            let htmlText = activePrompt.prompt
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            inputs.forEach(input => {
+                const varName = input.getAttribute('data-var');
+                const value = input.value.trim();
+                
+                if (value !== '') {
+                    // Update exact final plain text copy target
+                    const searchStr = `[${varName}]`;
+                    currentText = currentText.replaceAll(searchStr, value);
+
+                    // Update UI highlight preview HTML structure safely
+                    const regexSafe = new RegExp('\\[' + escapeRegExp(varName) + '\\]', 'g');
+                    htmlText = htmlText.replace(regexSafe, `<span class="bg-primary-100 text-primary-800 px-1 py-0.5 rounded font-bold border border-primary-200 mx-0.5">${escapeHtml(value)}</span>`);
+                } else {
+                    const regexSafe = new RegExp('\\[' + escapeRegExp(varName) + '\\]', 'g');
+                    htmlText = htmlText.replace(regexSafe, `<span class="bg-amber-50 text-amber-600 px-1 py-0.5 rounded font-semibold border border-amber-200 mx-0.5">[${escapeHtml(varName)}]</span>`);
+                }
+            });
+
+            document.getElementById('modal-prompt-preview').innerHTML = htmlText;
+            // Store custom output in window for copying
+            window.activeCustomizedText = currentText;
+        }
+
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function copyAndCloseCustomizer() {
+            if (window.activeCustomizedText) {
+                copyToClipboard(window.activeCustomizedText);
+                copiedCount++;
+                localStorage.setItem('copied_count', copiedCount);
+                updateStats();
+                showToast("變數已完美填入並複製至剪貼簿！✨");
+                closeCustomizerModal();
+            }
+        }
+
+        /* ========================================================
+           SETTINGS AND CONFIGURATION PANEL
+           ========================================================
+        */
+        function toggleSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            const isClosed = modal.classList.contains('opacity-0');
+            
+            if (isClosed) {
+                document.getElementById('setting-custom-sheet-id').value = customSheetId;
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                modal.firstElementChild.classList.remove('scale-95');
+                modal.firstElementChild.classList.add('scale-100');
+            } else {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                modal.firstElementChild.classList.add('scale-95');
+                modal.firstElementChild.classList.remove('scale-100');
+            }
+        }
+
+        function applyCustomSheetId() {
+            const val = document.getElementById('setting-custom-sheet-id').value.trim();
+            if (!val) {
+                showToast("試算表 ID 不能為空！", false);
+                return;
+            }
+            
+            // Extract from URL if full path is pasted
+            let finalId = val;
+            if (val.includes('docs.google.com/spreadsheets')) {
+                const matches = val.match(/\/d\/([a-zA-Z0-9-_]+)/);
+                if (matches && matches[1]) {
+                    finalId = matches[1];
+                }
+            }
+
+            customSheetId = finalId;
+            localStorage.setItem('custom_sheet_id', finalId);
+            
+            // Update quick sheet link
+            document.getElementById('sheet-link').href = `https://docs.google.com/spreadsheets/d/${finalId}/edit?usp=sharing`;
+            
+            toggleSettingsModal();
+            initApp();
+            showToast("成功切換資料庫！開始進行雲端解析 🔄");
+        }
+
+        function resetToDefaultSheet() {
+            customSheetId = '1YTv1ru1KdvVerGg3CpAnuOwepowCZKaRKlmHVD0w8MY';
+            localStorage.removeItem('custom_sheet_id');
+            document.getElementById('sheet-link').href = `https://docs.google.com/spreadsheets/d/${customSheetId}/edit?usp=sharing`;
+            toggleSettingsModal();
+            initApp();
+            showToast("已還原至預設智能寶庫資料庫 ✅");
+        }
+
+        /* ========================================================
+           ADD CUSTOM LOCAL PROMPTS
+           ========================================================
+        */
+        function toggleAddModal() {
+            const modal = document.getElementById('add-modal');
+            const isClosed = modal.classList.contains('opacity-0');
+            if (isClosed) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                modal.firstElementChild.classList.remove('scale-95');
+                modal.firstElementChild.classList.add('scale-100');
+            } else {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                modal.firstElementChild.classList.add('scale-95');
+                modal.firstElementChild.classList.remove('scale-100');
+            }
+        }
+
+        function saveCustomPrompt(e) {
+            e.preventDefault();
+            const category = document.getElementById('new-prompt-category').value;
+            const title = document.getElementById('new-prompt-title').value.trim();
+            const content = document.getElementById('new-prompt-content').value.trim();
+
+            if (!title || !content) return;
+
+            const newPrompt = {
+                id: 'local-' + Date.now(),
+                category: category,
+                title: title,
+                prompt: content
+            };
+
+            const savedCustoms = JSON.parse(localStorage.getItem('local_custom_prompts') || '[]');
+            savedCustoms.unshift(newPrompt);
+            localStorage.setItem('local_custom_prompts', JSON.stringify(savedCustoms));
+
+            // Append live
+            allPrompts.unshift(newPrompt);
+            
+            renderCategories();
+            renderPrompts();
+            updateStats();
+            
+            document.getElementById('add-prompt-form').reset();
+            toggleAddModal();
+            showToast("成功新增自訂提示詞！現已歸檔至資料庫 ✨");
+        }
+    </script>
+</body>
+</html>
